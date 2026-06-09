@@ -1,180 +1,320 @@
-import heapq
 import csv
 
-# Min Heap dan Max Heap
-min_heap = []
-max_heap = []
+class HeapData:
+    def __init__(self, id, nama):
+        self.id = id
+        self.nama = nama
+
+    def __str__(self):
+        return f"ID: {self.id} | Nama: {self.nama}"
 
 
-# Tambah data
-def tambah_data(id, nama):
+class MinHeap:
 
-    # Min Heap
-    heapq.heappush(min_heap, (id, nama))
+    def __init__(self):
+        self.heap = []
 
-    # Max Heap
-    heapq.heappush(max_heap, (-id, nama))
+    def insert(self, data):
+        self.heap.append(data)
+        self.heapify_up(len(self.heap) - 1)
+
+    def heapify_up(self, index):
+
+        while index > 0:
+
+            parent = (index - 1) // 2
+
+            if self.heap[index].id < self.heap[parent].id:
+                self.heap[index], self.heap[parent] = \
+                    self.heap[parent], self.heap[index]
+                index = parent
+            else:
+                break
+
+    def heapify_down(self, index):
+
+        size = len(self.heap)
+
+        while True:
+
+            left = 2 * index + 1
+            right = 2 * index + 2
+            smallest = index
+
+            if left < size and \
+               self.heap[left].id < self.heap[smallest].id:
+                smallest = left
+
+            if right < size and \
+               self.heap[right].id < self.heap[smallest].id:
+                smallest = right
+
+            if smallest != index:
+                self.heap[index], self.heap[smallest] = \
+                    self.heap[smallest], self.heap[index]
+                index = smallest
+            else:
+                break
+
+    def delete_min(self):
+
+        if not self.heap:
+            return None
+
+        root = self.heap[0]
+        last = self.heap.pop()
+
+        if self.heap:
+            self.heap[0] = last
+            self.heapify_down(0)
+
+        return root
+
+    def remove(self, target):
+
+        for i, item in enumerate(self.heap):
+
+            if item is target:
+
+                last = self.heap.pop()
+
+                if i < len(self.heap):
+                    self.heap[i] = last
+                    self.heapify_down(i)
+                    self.heapify_up(i)
+
+                return True
+
+        return False
+
+    def is_empty(self):
+        return len(self.heap) == 0
+
+
+class MaxHeap:
+
+    def __init__(self):
+        self.heap = []
+
+    def insert(self, data):
+        self.heap.append(data)
+        self.heapify_up(len(self.heap) - 1)
+
+    def heapify_up(self, index):
+
+        while index > 0:
+
+            parent = (index - 1) // 2
+
+            if self.heap[index].id > self.heap[parent].id:
+                self.heap[index], self.heap[parent] = \
+                    self.heap[parent], self.heap[index]
+                index = parent
+            else:
+                break
+
+    def heapify_down(self, index):
+
+        size = len(self.heap)
+
+        while True:
+
+            left = 2 * index + 1
+            right = 2 * index + 2
+            largest = index
+
+            if left < size and \
+               self.heap[left].id > self.heap[largest].id:
+                largest = left
+
+            if right < size and \
+               self.heap[right].id > self.heap[largest].id:
+                largest = right
+
+            if largest != index:
+                self.heap[index], self.heap[largest] = \
+                    self.heap[largest], self.heap[index]
+                index = largest
+            else:
+                break
+
+    def delete_max(self):
+
+        if not self.heap:
+            return None
+
+        root = self.heap[0]
+        last = self.heap.pop()
+
+        if self.heap:
+            self.heap[0] = last
+            self.heapify_down(0)
+
+        return root
+
+    def remove(self, target):
+
+        for i, item in enumerate(self.heap):
+
+            if item is target:
+
+                last = self.heap.pop()
+
+                if i < len(self.heap):
+                    self.heap[i] = last
+                    self.heapify_down(i)
+                    self.heapify_up(i)
+
+                return True
+
+        return False
+
+    def is_empty(self):
+        return len(self.heap) == 0
+
+
+# Objek Heap
+min_heap = MinHeap()
+max_heap = MaxHeap()
+
+
+def tambah_data():
+
+    id = int(input("Input ID   : "))
+    nama = input("Input Nama : ")
+
+    data = HeapData(id, nama)
+
+    min_heap.insert(data)
+    max_heap.insert(data)
 
     print("Data berhasil ditambahkan!")
 
 
-# Tampilkan ascending
 def tampil_ascending():
 
-    if len(min_heap) == 0:
+    if min_heap.is_empty():
         print("Min Heap kosong!")
         return
 
-    temp = min_heap.copy()
+    data = sorted(min_heap.heap, key=lambda x: x.id)
 
-    print("\n=== DATA ASCENDING (MIN HEAP) ===")
+    print("\n=== DATA ASCENDING ===")
 
-    while temp:
-        data = heapq.heappop(temp)
-        print(f"ID: {data[0]} | Nama: {data[1]}")
+    for item in data:
+        print(item)
 
 
-# Tampilkan descending
 def tampil_descending():
 
-    if len(max_heap) == 0:
+    if max_heap.is_empty():
         print("Max Heap kosong!")
         return
 
-    temp = max_heap.copy()
+    data = sorted(max_heap.heap,
+                  key=lambda x: x.id,
+                  reverse=True)
 
-    print("\n=== DATA DESCENDING (MAX HEAP) ===")
+    print("\n=== DATA DESCENDING ===")
 
-    while temp:
-        data = heapq.heappop(temp)
-        print(f"ID: {-data[0]} | Nama: {data[1]}")
+    for item in data:
+        print(item)
 
 
-# Hapus data min heap
 def hapus_min_heap():
 
-    if len(min_heap) == 0:
+    data = min_heap.delete_min()
+
+    if data is None:
         print("Min Heap kosong!")
         return
 
-    data = heapq.heappop(min_heap)
-
-    # Hapus juga dari max heap
-    max_heap.remove((-data[0], data[1]))
-    heapq.heapify(max_heap)
+    max_heap.remove(data)
 
     print("Data terhapus dari Min Heap:")
-    print(f"ID: {data[0]} | Nama: {data[1]}")
+    print(data)
 
 
-# Hapus data max heap
 def hapus_max_heap():
 
-    if len(max_heap) == 0:
+    data = max_heap.delete_max()
+
+    if data is None:
         print("Max Heap kosong!")
         return
 
-    data = heapq.heappop(max_heap)
-
-    # Hapus juga dari min heap
-    min_heap.remove((-data[0], data[1]))
-    heapq.heapify(min_heap)
+    min_heap.remove(data)
 
     print("Data terhapus dari Max Heap:")
-    print(f"ID: {-data[0]} | Nama: {data[1]}")
+    print(data)
 
 
-# Import CSV
-def import_csv(file_name):
+def import_csv():
+
+    file_name = input("Masukkan nama file CSV: ")
 
     try:
 
-        with open(file_name, mode='r') as file:
+        with open(file_name, newline='',
+                  encoding='utf-8') as file:
 
-            csv_reader = csv.DictReader(file)
+            reader = csv.reader(file)
 
-            for row in csv_reader:
+            next(reader)  # skip header
 
-                id = int(row['id'])
-                nama = row['nama']
+            for row in reader:
 
-                tambah_data(id, nama)
+                id = int(row[0])
+                nama = row[1]
 
-        print("\nData CSV berhasil diimport!")
+                data = HeapData(id, nama)
+
+                min_heap.insert(data)
+                max_heap.insert(data)
+
+        print("Import CSV berhasil!")
 
     except FileNotFoundError:
-
-        print("File CSV tidak ditemukan!")
-
-    except Exception as e:
-
-        print("Terjadi kesalahan:", e)
+        print("File tidak ditemukan!")
 
 
 # Main Program
-def main():
+while True:
 
-    while True:
+    print("\n========================")
+    print(" PROGRAM HEAPIFY PYTHON ")
+    print("========================")
+    print("1. Tambah Data")
+    print("2. Tampilkan Ascending")
+    print("3. Tampilkan Descending")
+    print("4. Hapus Min Heap")
+    print("5. Hapus Max Heap")
+    print("6. Import CSV")
+    print("0. Keluar")
 
-        print("\n==========================")
-        print("      PROGRAM HEAP")
-        print("==========================")
-        print("1. Tambah Data")
-        print("2. Tampilkan Ascending")
-        print("3. Tampilkan Descending")
-        print("4. Hapus Data Min Heap")
-        print("5. Hapus Data Max Heap")
-        print("7. Import Data CSV")
-        print("0. Keluar")
+    pilih = input("Pilih menu : ")
 
-        pilih = input("Pilih menu: ")
+    if pilih == "1":
+        tambah_data()
 
-        # Tambah data
-        if pilih == '1':
+    elif pilih == "2":
+        tampil_ascending()
 
-            id = int(input("Input ID   : "))
-            nama = input("Input Nama : ")
+    elif pilih == "3":
+        tampil_descending()
 
-            tambah_data(id, nama)
+    elif pilih == "4":
+        hapus_min_heap()
 
-        # Ascending
-        elif pilih == '2':
+    elif pilih == "5":
+        hapus_max_heap()
 
-            tampil_ascending()
+    elif pilih == "6":
+        import_csv()
 
-        # Descending
-        elif pilih == '3':
+    elif pilih == "0":
+        print("Program selesai.")
+        break
 
-            tampil_descending()
-
-        # Hapus min heap
-        elif pilih == '4':
-
-            hapus_min_heap()
-
-        # Hapus max heap
-        elif pilih == '5':
-
-            hapus_max_heap()
-
-        # Import CSV
-        elif pilih == '7':
-
-            file_csv = input("Masukkan nama file CSV: ")
-
-            import_csv(file_csv)
-
-        # Keluar
-        elif pilih == '0':
-
-            print("Program selesai.")
-            break
-
-        else:
-
-            print("Menu tidak tersedia!")
-
-
-# Jalankan program
-if __name__ == "__main__":
-    main()
+    else:
+        print("Menu tidak tersedia!")
